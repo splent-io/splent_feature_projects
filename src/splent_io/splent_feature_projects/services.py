@@ -12,5 +12,8 @@ class ProjectsService(BaseService):
     def get_by_slug(self, slug: str):
         return self.repository.get_by_slug(slug)
 
+    def get_published_by_slug(self, slug: str):
+        return self.repository.get_published_by_slug(slug)
+
     def grouped_by_status(self):
         return self.repository.grouped_by_status()

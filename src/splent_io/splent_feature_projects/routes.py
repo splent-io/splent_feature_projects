@@ -8,12 +8,15 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_projects import projects_bp
 from splent_io.splent_feature_projects.models import Project
+from splent_framework.decorators.decorators import role_required
 from splent_framework.db import db
 from splent_framework.services.service_locator import service_proxy
+
+# Only the panel's accounts manage this content, staff included (as in media).
+PANEL_ROLES = ("admin", "staff")
 
 projects_service = service_proxy("ProjectsService")
 
@@ -29,7 +32,8 @@ def index():
 
 @projects_bp.route("/projects/<slug>", methods=["GET"])
 def detail(slug):
-    project = projects_service.get_by_slug(slug)
+    # A draft stays in the panel until it is published, as on the list.
+    project = projects_service.get_published_by_slug(slug)
     if project is None:
         abort(404)
     return render_template("projects/detail.html", project=project)
@@ -112,7 +116,7 @@ def _form_to_data(form):
 
 
 @projects_bp.route("/admin/projects", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template(
         "projects/admin/list.html",
@@ -122,7 +126,7 @@ def admin_index():
 
 
 @projects_bp.route("/admin/projects/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -140,7 +144,7 @@ def admin_new():
 
 
 @projects_bp.route("/admin/projects/<int:project_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(project_id):
     project = Project.query.get_or_404(project_id)
     if request.method == "POST":
@@ -161,7 +165,7 @@ def admin_edit(project_id):
 
 
 @projects_bp.route("/admin/projects/<int:project_id>/move", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_move(project_id):
     project = Project.query.get_or_404(project_id)
     new_group = (request.form.get("group") or "").strip()
@@ -173,7 +177,7 @@ def admin_move(project_id):
 
 
 @projects_bp.route("/admin/projects/<int:project_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(project_id):
     project = Project.query.get_or_404(project_id)
     title = project.title

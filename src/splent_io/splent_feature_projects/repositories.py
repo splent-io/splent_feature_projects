@@ -18,6 +18,9 @@ class ProjectsRepository(BaseRepository):
     def get_by_slug(self, slug: str) -> Project | None:
         return Project.query.filter_by(slug=slug).first()
 
+    def get_published_by_slug(self, slug: str) -> Project | None:
+        return Project.query.filter_by(slug=slug, published=True).first()
+
     def grouped_by_status(self) -> dict[str, list[Project]]:
         grouped: dict[str, list[Project]] = {}
         for project in self.list_published():
