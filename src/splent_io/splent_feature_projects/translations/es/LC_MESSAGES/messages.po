@@ -54,3 +54,6 @@ msgstr "Pasados"
 msgid "No projects yet."
 msgstr "Todavía no hay proyectos."
 
+#: src/splent_io/splent_feature_projects/routes.py:44
+msgid "This project is a draft and is not visible to the public."
+msgstr "Este proyecto es un borrador y no es visible para el público."

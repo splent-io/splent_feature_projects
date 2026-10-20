@@ -53,3 +53,6 @@ msgstr ""
 msgid "No projects yet."
 msgstr ""
 
+#: src/splent_io/splent_feature_projects/routes.py:44
+msgid "This project is a draft and is not visible to the public."
+msgstr ""

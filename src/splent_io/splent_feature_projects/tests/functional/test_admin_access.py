@@ -3,7 +3,8 @@
 The admin screens only asked for a login, so any registered account could
 add, change, regroup and delete the projects, and the sidebar offered the
 link to everyone. The public detail page also served a draft to anyone who
-knew or guessed its slug. The published list and detail pages stay public.
+knew or guessed its slug. The published list and detail pages stay public,
+and the panel's accounts still preview a draft there, told that it is one.
 """
 
 import re
@@ -63,6 +64,9 @@ PUBLIC_ROUTES = {
 }
 
 ALLOWED_ROLES = ("admin", "staff")
+
+# What the detail page of a draft tells the panel's accounts.
+DRAFT_NOTICE = "This project is a draft and is not visible to the public."
 
 
 def _endpoint_id(endpoint):
@@ -191,6 +195,14 @@ def test_the_panel_roles_get_in(test_client, endpoint, role):
         assert change(before, after, ids)
 
 
+def _draft_notice(test_client):
+    """The draft notice in the language the product answers in."""
+    from flask_babel import gettext
+
+    with test_client.application.test_request_context():
+        return gettext(DRAFT_NOTICE)
+
+
 @pytest.mark.parametrize("role", [None, "user"])
 def test_the_public_pages_show_published_projects_only(test_client, role):
     _content(test_client)
@@ -204,6 +216,21 @@ def test_the_public_pages_show_published_projects_only(test_client, role):
     draft = test_client.get("/projects/unannounced")
     assert draft.status_code == 404
     assert b"Unannounced" not in draft.data
+
+
+@pytest.mark.parametrize("role", ALLOWED_ROLES)
+def test_the_panel_roles_preview_a_draft_with_a_notice(test_client, role):
+    _content(test_client)
+    _sign_in(test_client, role)
+    notice = _draft_notice(test_client)
+    draft = test_client.get("/projects/unannounced")
+    assert draft.status_code == 200
+    assert "Unannounced" in draft.get_data(as_text=True)
+    assert notice in draft.get_data(as_text=True)
+    # A published project carries no notice, and the list stays the public one.
+    published = test_client.get("/projects/open-science")
+    assert notice not in published.get_data(as_text=True)
+    assert b"Unannounced" not in test_client.get("/projects").data
 
 
 def _sidebar_link_for(test_client, role):
