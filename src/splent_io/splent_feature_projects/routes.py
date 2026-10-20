@@ -34,11 +34,15 @@ def index():
 @projects_bp.route("/projects/<slug>", methods=["GET"])
 def detail(slug):
     project = projects_service.get_by_slug(slug)
-    # A draft stays off the public site, as on the list. The panel's accounts
-    # still open it here to check it before publishing, told that it is one.
-    # The notice is flashed for the shell to show, so it stays when a
-    # refinement overrides the detail template.
-    if project is None or not (project.published or has_role(*PANEL_ROLES)):
+    # A draft stays off the public site, as on the list. The accounts that
+    # open the panel's project screens still open it here to check it before
+    # publishing, told that it is one. Asking with the admin endpoint makes
+    # the preview follow an access policy another feature registers for
+    # those screens. The notice is flashed for the shell to show, so it stays
+    # when a refinement overrides the detail template.
+    if project is None or not (
+        project.published or has_role(*PANEL_ROLES, endpoint="projects.admin_index")
+    ):
         abort(404)
     if not project.published:
         flash(_("This project is a draft and is not visible to the public."), "warning")
@@ -46,7 +50,7 @@ def detail(slug):
 
 
 # =====================================================================
-# ADMIN — domain-specific management (the "plugin" screen)
+# ADMIN, the feature's own management screens (the "plugin" pattern)
 # =====================================================================
 # Known status values that always appear first, in this order; any extra
 # values found in the data follow afterwards.
@@ -94,9 +98,9 @@ def _form_to_data(form):
     """Map the submitted form to the Project columns.
 
     Iterates the model's columns so the admin form adapts automatically to
-    whatever fields the model exposes — including the ones added by the
-    research_projects refinement (acronym, funding_agency, dates, …). Only
-    columns present in the form are set.
+    whatever fields the model exposes, including the ones the
+    research_projects refinement adds (acronym, funding_agency, dates and so
+    on). Only columns present in the form are set.
     """
     import datetime
 

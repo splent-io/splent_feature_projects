@@ -22,31 +22,37 @@ acronym, a funding agency, dates) are saved with no change here.
 
 ## Access
 
-The published list and detail pages are public. The page of a draft opens
-only to accounts with the `admin` or `staff` role, so the panel can check it
-before publishing, and it says that the public cannot see it. Everyone else
-gets 404. The notice is a flashed message that the page layout shows, so
-it stays when a refinement overrides the detail template.
+The screens under `/admin/projects` open for the accounts whose role is
+`admin` or `staff`, the same pair the admin dashboard lets in. Any other
+signed-in account gets 403 and does not see the Projects link in the
+sidebar, and an anonymous visitor is sent to log in.
 
-The screens under `/admin/projects` open to accounts with the `admin` or
-`staff` role, and the sidebar shows their link to those accounts only. Any
-other signed-in account gets 403, and a visitor who is not signed in is
-sent to the login page.
+The published list and detail pages stay open to everyone. The page of a
+draft at `/projects/<slug>` opens only to the accounts the admin screens let
+in, so they can check it before publishing, with a notice that the public
+cannot see it. Everyone else gets 404, as for a project that does not
+exist. The notice is a flashed message that the page layout shows, so it
+stays when a refinement overrides the detail template.
 
-The roles are `PANEL_ROLES` in `routes.py`. No setting changes them, and a
-refinement cannot replace these views, because a route it adds may not
-repeat one of theirs. Another feature can decide for these screens instead
-by registering an access policy for the prefix `projects.admin` with
-`register_access_policy` (splent_framework 1.20.0), for example to let a
-group of accounts manage only this section. The policy answers True to let
-an account in, False to refuse it, or None to leave the decision to the
-roles. The sidebar link and the preview of a draft follow the roles alone,
-so an account a policy lets in opens the screens by their address.
+There is no setting for these roles, and a refinement cannot replace the
+views that check them, because it may add routes to this feature but never
+replace one of its own. Another feature can decide for these screens with an
+access policy registered for the prefix `projects.admin`
+(`register_access_policy`, splent_framework 1.20.0). The framework asks the
+policy before the roles. It answers True to let an account in, False to
+refuse it, or None to leave the decision to the roles, and the sidebar link
+and the preview of a draft follow the same answer. That is the way to let a
+group of accounts manage only this section, for example the members who
+keep the projects up to date, without giving them a panel role.
+See [Access control](https://docs.splent.io/framework/access-control).
 
-The `staff` role opens every panel screen that asks for `PANEL_ROLES`, not
-only this one, so give it to an account trusted with all of them. An
-account meant to manage only this section keeps the `user` role and gets in
-through a policy.
+Without such a feature, give the person's account the staff role. Staff
+opens every panel screen that asks for `PANEL_ROLES`, not only this one, so
+a person who should manage nothing but the projects needs a policy instead.
+
+```bash
+splent feature:auth set-role someone@example.com staff
+```
 
 ## Use it in a product
 
