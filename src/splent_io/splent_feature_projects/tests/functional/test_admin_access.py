@@ -12,25 +12,61 @@ import pytest
 
 from splent_framework.db import db
 from splent_io.splent_feature_auth.repositories import UserRepository
+from splent_io.splent_feature_projects import projects_bp
 from splent_io.splent_feature_projects.models import Project
 
-# Every admin view, as (method, path, form, what an allowed account gets).
-# The paths take the id of the published project _content() creates.
+
+# What each admin POST leaves in the database, given the state before and
+# after it (see _state) and the ids _content() created.
+def _added(before, after, ids):
+    added = [after[i] for i in set(after) - set(before)]
+    return len(added) == 1 and added[0]["title"] == "Another"
+
+
+def _renamed(before, after, ids):
+    return after[ids["project_id"]]["title"] == "Renamed"
+
+
+def _moved(before, after, ids):
+    return after[ids["project_id"]]["status"] == "past"
+
+
+def _deleted(before, after, ids):
+    return set(before) - set(after) == {ids["project_id"]}
+
+
+# Every admin view, as (method, path, form, what an allowed account gets,
+# what it changes). The paths take the id of the published project
+# _content() creates.
 ADMIN_ENDPOINTS = [
-    ("GET", "/admin/projects", None, 200),
-    ("GET", "/admin/projects/new", None, 200),
-    ("POST", "/admin/projects/new", {"title": "Another"}, 302),
-    ("GET", "/admin/projects/{project_id}/edit", None, 200),
-    ("POST", "/admin/projects/{project_id}/edit", {"title": "Renamed"}, 302),
-    ("POST", "/admin/projects/{project_id}/move", {"group": "past"}, 302),
-    ("POST", "/admin/projects/{project_id}/delete", {}, 302),
+    ("GET", "/admin/projects", None, 200, None),
+    ("GET", "/admin/projects/new", None, 200, None),
+    ("POST", "/admin/projects/new", {"title": "Another"}, 302, _added),
+    ("GET", "/admin/projects/{project_id}/edit", None, 200, None),
+    (
+        "POST",
+        "/admin/projects/{project_id}/edit",
+        {"title": "Renamed"},
+        302,
+        _renamed,
+    ),
+    ("POST", "/admin/projects/{project_id}/move", {"group": "past"}, 302, _moved),
+    ("POST", "/admin/projects/{project_id}/delete", {}, 302, _deleted),
 ]
+
+# Every other rule the blueprint serves, open to everyone, with an address
+# that reaches it once _content() has run.
+PUBLIC_ROUTES = {
+    ("GET", "/projects"): "/projects",
+    ("GET", "/projects/<slug>"): "/projects/open-science",
+    ("GET", "/projects/<subfolder>/<path:filename>"): "/projects/css/projects.css",
+}
 
 ALLOWED_ROLES = ("admin", "staff")
 
 
 def _endpoint_id(endpoint):
-    method, path, _form, _status = endpoint
+    method, path, *_rest = endpoint
     return f"{method} {path}"
 
 
@@ -62,34 +98,60 @@ def _content(test_client):
 
 
 def _state(test_client):
-    """Everything the admin views can change, to compare before and after."""
+    """Everything the admin views can change, by project id."""
     with test_client.application.app_context():
         db.session.expire_all()
-        return sorted(
-            (p.id, p.title, p.status, p.published) for p in Project.query.all()
-        )
+        return {
+            p.id: {
+                "title": p.title,
+                "slug": p.slug,
+                "status": p.status,
+                "published": p.published,
+            }
+            for p in Project.query.all()
+        }
 
 
 def _request(test_client, endpoint, ids):
-    method, path, form, _status = endpoint
+    method, path, form, *_rest = endpoint
     url = path.format(**ids)
     if method == "GET":
         return test_client.get(url)
     return test_client.post(url, data=form or {})
 
 
-def test_every_admin_route_is_checked(test_client):
-    """A new admin route has to join ADMIN_ENDPOINTS, so its gate is tested."""
-    routes = set()
-    for rule in test_client.application.url_map.iter_rules():
-        if rule.endpoint.startswith("projects.") and rule.rule.startswith("/admin"):
-            for method in rule.methods - {"HEAD", "OPTIONS"}:
-                routes.add((method, rule.rule))
-    checked = {
-        (method, re.sub(r"\{(\w+)\}", r"<int:\1>", path))
-        for method, path, _form, _status in ADMIN_ENDPOINTS
+def _served_routes(app):
+    """(method, rule) for every rule the blueprint serves."""
+    prefix = f"{projects_bp.name}."
+    return {
+        (method, rule.rule)
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint.startswith(prefix)
+        for method in rule.methods - {"HEAD", "OPTIONS"}
     }
-    assert routes == checked
+
+
+def test_every_route_is_classified(test_client):
+    """A new route of any kind fails here until someone classifies it.
+
+    An admin route joins ADMIN_ENDPOINTS, so its gate is tested. Any other
+    route joins PUBLIC_ROUTES, so serving it to everyone is a decision.
+    """
+    gated = {
+        (method, re.sub(r"\{(\w+)\}", r"<int:\1>", path))
+        for method, path, *_rest in ADMIN_ENDPOINTS
+    }
+    assert all(rule.startswith("/admin") for _method, rule in gated)
+    assert not any(rule.startswith("/admin") for _method, rule in PUBLIC_ROUTES)
+    assert _served_routes(test_client.application) == gated | set(PUBLIC_ROUTES)
+
+
+@pytest.mark.parametrize("route", sorted(PUBLIC_ROUTES), ids=" ".join)
+def test_the_public_routes_open_without_an_account(test_client, route):
+    _content(test_client)
+    method, _rule = route
+    response = test_client.open(PUBLIC_ROUTES[route], method=method)
+    assert response.status_code == 200
 
 
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_endpoint_id)
@@ -115,14 +177,18 @@ def test_a_plain_account_is_refused(test_client, endpoint):
 @pytest.mark.parametrize("role", ALLOWED_ROLES)
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_endpoint_id)
 def test_the_panel_roles_get_in(test_client, endpoint, role):
+    _method, _path, _form, status, change = endpoint
     ids = _content(test_client)
     _sign_in(test_client, role)
     before = _state(test_client)
     response = _request(test_client, endpoint, ids)
-    assert response.status_code == endpoint[3]
-    if endpoint[0] == "POST":
+    assert response.status_code == status
+    after = _state(test_client)
+    if change is None:
+        assert after == before
+    else:
         assert "/login" not in response.headers.get("Location", "")
-        assert _state(test_client) != before
+        assert change(before, after, ids)
 
 
 @pytest.mark.parametrize("role", [None, "user"])
@@ -135,7 +201,9 @@ def test_the_public_pages_show_published_projects_only(test_client, role):
     assert b"Open Science" in listing.data
     assert b"Unannounced" not in listing.data
     assert test_client.get("/projects/open-science").status_code == 200
-    assert test_client.get("/projects/unannounced").status_code == 404
+    draft = test_client.get("/projects/unannounced")
+    assert draft.status_code == 404
+    assert b"Unannounced" not in draft.data
 
 
 def _sidebar_link_for(test_client, role):
