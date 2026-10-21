@@ -41,9 +41,12 @@ access policy registered for the prefix `projects.admin`
 (`register_access_policy`, splent_framework 1.20.0). The framework asks the
 policy before the roles. It answers True to let an account in, False to
 refuse it, or None to leave the decision to the roles, and the sidebar link
-and the preview of a draft follow the same answer. That is the way to let a
-group of accounts manage only this section, for example the members who
-keep the projects up to date, without giving them a panel role.
+and the preview of a draft follow the same answer. For the preview the
+policy is asked about `projects.admin_index` with the draft's slug as
+`view_args`, `{"slug": "<slug>"}`, so it can let an account preview some
+drafts and not others. That is the way to let a group of accounts manage
+only this section, for example the members who keep the projects up to
+date, without giving them a panel role.
 See [Access control](https://docs.splent.io/framework/access-control).
 
 Without such a feature, give the person's account the staff role. Staff

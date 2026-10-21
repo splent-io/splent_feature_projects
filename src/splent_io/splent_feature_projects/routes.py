@@ -38,10 +38,14 @@ def detail(slug):
     # open the panel's project screens still open it here to check it before
     # publishing, told that it is one. Asking with the admin endpoint makes
     # the preview follow an access policy another feature registers for
-    # those screens. The notice is flashed for the shell to show, so it stays
+    # those screens, and the slug in view_args lets that policy decide for
+    # each project. The notice is flashed for the shell to show, so it stays
     # when a refinement overrides the detail template.
     if project is None or not (
-        project.published or has_role(*PANEL_ROLES, endpoint="projects.admin_index")
+        project.published
+        or has_role(
+            *PANEL_ROLES, endpoint="projects.admin_index", view_args={"slug": slug}
+        )
     ):
         abort(404)
     if not project.published:

@@ -6,7 +6,8 @@ link to everyone. The public detail page also served a draft to anyone who
 knew or guessed its slug. The published list and detail pages stay public,
 and the panel's accounts still preview a draft there, told that it is one.
 Another feature can decide for these screens with an access policy, and the
-sidebar link and the preview of a draft follow it.
+sidebar link and the preview of a draft follow it. The preview hands the
+policy the draft's slug, so it can decide for each draft.
 """
 
 import re
@@ -386,3 +387,26 @@ def test_an_access_policy_decides_for_the_screens_the_link_and_the_preview(
     _sign_in_as(test_client, staff_id)
     assert test_client.get("/admin/projects").status_code == 403
     assert test_client.get("/projects/unannounced").status_code == 404
+
+
+def test_an_access_policy_decides_the_preview_of_each_draft_by_its_slug(
+    test_client, no_access_policies
+):
+    """The preview hands the policy the slug, so it can open one draft only."""
+    _content(test_client)
+    with test_client.application.app_context():
+        db.session.add(Project(title="Kept back", slug="kept-back", published=False))
+        db.session.commit()
+    editor_id = _account(test_client, "one-draft-projects@example.com", "user")
+    slugs_asked = set()
+
+    def one_draft(user, endpoint, view_args):
+        if endpoint == "projects.admin_index" and "slug" in view_args:
+            slugs_asked.add(view_args["slug"])
+        return user.id == editor_id and view_args.get("slug") == "unannounced"
+
+    register_access_policy("projects.admin", one_draft)
+    _sign_in_as(test_client, editor_id)
+    assert test_client.get("/projects/unannounced").status_code == 200
+    assert test_client.get("/projects/kept-back").status_code == 404
+    assert slugs_asked == {"unannounced", "kept-back"}
