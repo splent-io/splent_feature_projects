@@ -23,6 +23,21 @@ edited, moved to another group and deleted. The admin form follows the
 columns of the `Project` model, so the fields a refinement adds to it (an
 acronym, a funding agency, dates) are saved with no change here.
 
+## Addresses
+
+A project's link goes into an `href` and its image into a `src`, so the
+form checks them with the framework's `is_safe_url` before storing them.
+An `http://`, `https://` or `mailto:` address and a path on the site such
+as `/static/uploads/project.png` are stored. Any other scheme,
+`javascript:` and `data:` among them, is refused with a message, nothing
+is saved, and the form comes back with what was typed. A refinement that
+overrides `projects/admin/form.html` shows `submitted`, what was typed,
+when it is given, and `project` otherwise.
+
+The pages draw every stored address through the `safe_url` filter, so one
+a seeder or an import wrote without the check renders as an empty `href`
+or `src` instead of running.
+
 ## Access
 
 The screens under `/admin/projects` open for the accounts whose role is

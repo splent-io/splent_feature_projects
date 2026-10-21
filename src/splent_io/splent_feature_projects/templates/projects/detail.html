@@ -18,13 +18,13 @@
     {% endif %}
 
     {% if project.image %}
-    <img class="project-detail__image" src="{{ project.image }}" alt="">
+    <img class="project-detail__image" src="{{ project.image | safe_url }}" alt="">
     {% endif %}
 
     <div class="prose project-detail__body">{{ project.description | rich_text }}</div>
 
     {% if project.link %}
-    <p class="project-detail__actions"><a class="btn btn-primary" href="{{ project.link }}">{{ _('More info') }}</a></p>
+    <p class="project-detail__actions"><a class="btn btn-primary" href="{{ project.link | safe_url }}">{{ _('More info') }}</a></p>
     {% endif %}
 
     <p><a class="project-detail__back" href="{{ url_for('projects.index') }}">← {{ _('Back to projects') }}</a></p>

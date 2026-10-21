@@ -1,4 +1,5 @@
 import re
+from types import SimpleNamespace
 
 from flask import (
     abort,
@@ -14,6 +15,7 @@ from splent_io.splent_feature_projects import projects_bp
 from splent_io.splent_feature_projects.models import Project
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.db import db
+from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
 
 # Only the panel's accounts manage this content, staff included (as in media).
@@ -129,6 +131,49 @@ def _form_to_data(form):
     return data
 
 
+def _address_errors(data):
+    """Why the addresses in ``data`` cannot be stored, as messages for the form.
+
+    The link goes into an href and the image into a src of the public
+    pages, so an address the framework's is_safe_url refuses, javascript:
+    or data: among them, is never stored. The pages draw them through
+    safe_url as well, for what was stored before.
+    """
+    errors = []
+    if not is_safe_url(data.get("link")):
+        errors.append(_("The link must start with http:// or https://."))
+    if not is_safe_url(data.get("image")):
+        errors.append(
+            _(
+                "The image URL must start with http:// or https://, "
+                "or be a path on this site."
+            )
+        )
+    return errors
+
+
+def _form_again(project, data, errors):
+    """The project form once more, with the errors and what was typed.
+
+    Nothing is stored. Editing, a field the form did not post keeps the
+    project's stored value, so a refinement's columns show as they were.
+    """
+    for error in errors:
+        flash(error, "danger")
+    values = {}
+    if project is not None:
+        values = {
+            col.name: getattr(project, col.name) for col in Project.__table__.columns
+        }
+    values.update(data)
+    return render_template(
+        "projects/admin/form.html",
+        project=project,
+        submitted=SimpleNamespace(**values),
+        known_groups=_known_groups(),
+    )
+
+
 @projects_bp.route("/admin/projects", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
@@ -147,6 +192,9 @@ def admin_new():
         if not data["title"]:
             flash("Title is required.", "danger")
             return redirect(url_for("projects.admin_new"))
+        errors = _address_errors(data)
+        if errors:
+            return _form_again(None, data, errors)
         data["slug"] = _unique_slug(data["title"])
         db.session.add(Project(**data))
         db.session.commit()
@@ -166,6 +214,9 @@ def admin_edit(project_id):
         if not data["title"]:
             flash("Title is required.", "danger")
             return redirect(url_for("projects.admin_edit", project_id=project_id))
+        errors = _address_errors(data)
+        if errors:
+            return _form_again(project, data, errors)
         if data["title"] != project.title:
             data["slug"] = _unique_slug(data["title"], exclude_id=project.id)
         for key, value in data.items():

@@ -57,3 +57,11 @@ msgstr "Todavía no hay proyectos."
 #: src/splent_io/splent_feature_projects/routes.py:52
 msgid "This project is a draft and is not visible to the public."
 msgstr "Este proyecto es un borrador y no es visible para el público."
+
+#: src/splent_io/splent_feature_projects/routes.py:144
+msgid "The link must start with http:// or https://."
+msgstr "El enlace tiene que empezar por http:// o https://."
+
+#: src/splent_io/splent_feature_projects/routes.py:148
+msgid "The image URL must start with http:// or https://, or be a path on this site."
+msgstr "La URL de la imagen tiene que empezar por http:// o https://, o ser una ruta de este sitio."

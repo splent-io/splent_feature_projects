@@ -3,10 +3,19 @@
 {% block title %}{{ 'Edit project' if project else 'Add project' }}{% endblock %}
 
 {% block content %}
+{#- After a refusal the form shows what was typed (submitted), otherwise
+    the stored project, or nothing for a new one. #}
+{%- set values = submitted or project %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
     <h1 class="h3 mb-0">{{ 'Edit project' if project else 'Add project' }}</h1>
     <a href="{{ url_for('projects.admin_index') }}" class="btn btn-outline-secondary">← Back to projects</a>
 </div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} py-2">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
 
 <form method="POST" class="card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -14,37 +23,37 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label">Title *</label>
-                <input name="title" class="form-control" required value="{{ project.title if project else '' }}">
+                <input name="title" class="form-control" required value="{{ values.title if values else '' }}">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Status</label>
-                <input name="status" class="form-control" list="known-groups" value="{{ project.status if project else 'active' }}" placeholder="Pick an existing status or type a new one">
+                <input name="status" class="form-control" list="known-groups" value="{{ values.status if values else 'active' }}" placeholder="Pick an existing status or type a new one">
                 <datalist id="known-groups">{% for g in known_groups %}<option value="{{ g }}">{% endfor %}</datalist>
                 <div class="form-text">Type a new name to create a new status group.</div>
             </div>
             <div class="col-12">
                 <label class="form-label">Summary</label>
-                <textarea name="summary" class="form-control" rows="2">{{ project.summary if project else '' }}</textarea>
+                <textarea name="summary" class="form-control" rows="2">{{ values.summary if values else '' }}</textarea>
             </div>
             <div class="col-12">
                 <label class="form-label">Description <span class="text-muted">(rich text / HTML)</span></label>
-                <textarea name="description" class="form-control" rows="5">{{ project.description if project else '' }}</textarea>
+                <textarea name="description" class="form-control" rows="5">{{ values.description if values else '' }}</textarea>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Link</label>
-                <input name="link" type="url" class="form-control" value="{{ project.link if project else '' }}" placeholder="https://...">
+                <input name="link" type="url" class="form-control" value="{{ values.link if values else '' }}" placeholder="https://...">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Image URL</label>
-                <input name="image" class="form-control" value="{{ project.image if project else '' }}">
+                <input name="image" class="form-control" value="{{ values.image if values else '' }}">
             </div>
             <div class="col-md-3">
                 <label class="form-label">Order</label>
-                <input name="order" type="number" class="form-control" value="{{ project.order if project else 0 }}">
+                <input name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
             </div>
             <div class="col-md-3 d-flex align-items-end">
                 <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if (project.published if project else True) else '' }}>
+                    <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if (values.published if values else True) else '' }}>
                     <label class="form-check-label" for="published">Published</label>
                 </div>
             </div>

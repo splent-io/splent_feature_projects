@@ -13,8 +13,10 @@ license-files = ["COPYING", "COPYING.LESSER"]
 dependencies = [
     # Access policies, which let another feature decide who opens the admin
     # screens, and has_role asked for the endpoint a link opens, so the
-    # sidebar follows them, live in the framework since 1.20.0. So does the
-    # rich_text filter a project's stored description is drawn with.
+    # sidebar follows them, live in the framework since 1.20.0. So do the
+    # rich_text filter a project's stored description is drawn with, and
+    # is_safe_url and the safe_url filter its addresses are checked and
+    # drawn with.
     "splent_framework>=1.20.0",
 ]
 
