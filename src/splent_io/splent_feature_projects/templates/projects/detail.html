@@ -21,7 +21,7 @@
     <img class="project-detail__image" src="{{ project.image }}" alt="">
     {% endif %}
 
-    <div class="prose project-detail__body">{{ project.description | safe }}</div>
+    <div class="prose project-detail__body">{{ project.description | rich_text }}</div>
 
     {% if project.link %}
     <p class="project-detail__actions"><a class="btn btn-primary" href="{{ project.link }}">{{ _('More info') }}</a></p>

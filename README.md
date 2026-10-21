@@ -13,7 +13,10 @@ product starts. What this feature provides and requires is listed in the
 Projects, active and past. `/projects` lists the published projects grouped
 by status, and `/projects/<slug>` shows one of them. A project that is not
 published stays out of the list, and its page answers 404 to everyone but
-the panel's accounts, who see it with a notice that it is a draft.
+the panel's accounts, who see it with a notice that it is a draft. The
+description is stored HTML, and the page draws it through the framework's
+`rich_text` filter, which keeps the formatting and drops scripts, event
+handlers and `javascript:` links.
 
 The panel manages the projects at `/admin/projects`, where they are added,
 edited, moved to another group and deleted. The admin form follows the
