@@ -11,7 +11,7 @@ def init_feature(app):
     from splent_framework.assets.asset_registry import register_asset
 
     # Projects is managed through its OWN custom admin screens (see routes.py
-    # and hooks.py) — the WordPress-plugin pattern — instead of the generic
+    # and hooks.py), the WordPress-plugin pattern, instead of the generic
     # admin resource, so it does not call register_admin_resource.
     register_service(app, "ProjectsService", ProjectsService)
     register_nav_item(key="projects", label="Projects", href="/projects", order=20)

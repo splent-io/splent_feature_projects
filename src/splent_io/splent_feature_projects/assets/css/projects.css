@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   splent_feature_projects — public project detail sheet.
+   splent_feature_projects, the public project detail sheet.
    Token-driven: every colour/radius comes from the theme's --brand-* custom
    properties, so a skin restyles it for free. Loaded via register_asset on top
    of the theme's public.css. No inline styles, no CDN.
