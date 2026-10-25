@@ -11,12 +11,6 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # Access policies, which let another feature decide who opens the admin
-    # screens, and has_role asked for the endpoint a link opens, so the
-    # sidebar follows them, live in the framework since 1.20.0. So do the
-    # rich_text filter a project's stored description is drawn with, and
-    # is_safe_url and the safe_url filter its addresses are checked and
-    # drawn with.
     "splent_framework>=1.20.0",
 ]
 
@@ -31,13 +25,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.11.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Funded research projects, active and past, with public list/detail grouped by status and admin CRUD"
 archetype = "full"
