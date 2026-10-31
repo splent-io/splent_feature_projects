@@ -3,7 +3,7 @@
 {% block title %}Projects — {{ SPLENT_APP }}{% endblock %}
 
 {% block head %}
-<style>
+<style nonce="{{ csp_nonce() }}">
     /* Uniform media box so badges and titles align across cards in a row,
        regardless of each project logo's intrinsic size. Rendered for every
        card, logo or not, so rows without images line up too. */
