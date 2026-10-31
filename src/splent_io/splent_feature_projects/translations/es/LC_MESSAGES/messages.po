@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-28 10:00+0000\n"
+"POT-Creation-Date: 2026-10-31 18:15+0000\n"
 "PO-Revision-Date: 2026-06-28 10:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -18,50 +18,60 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: src/splent_io/splent_feature_projects/templates/projects/detail.html:6
-msgid "Project"
-msgstr "Proyecto"
-
-#: src/splent_io/splent_feature_projects/templates/projects/detail.html:21
-msgid "More info"
-msgstr "Más información"
-
-#: src/splent_io/splent_feature_projects/templates/projects/detail.html:23
-msgid "Back to projects"
-msgstr "Volver a proyectos"
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:6
-msgid "Research"
-msgstr "Investigación"
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:6
-msgid "Projects"
-msgstr "Proyectos"
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:7
-msgid "Funded research projects, active and past."
-msgstr "Proyectos de investigación financiados, activos y pasados."
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:10
-msgid "Active"
-msgstr "Activos"
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:10
-msgid "Past"
-msgstr "Pasados"
-
-#: src/splent_io/splent_feature_projects/templates/projects/list.html:31
-msgid "No projects yet."
-msgstr "Todavía no hay proyectos."
-
-#: src/splent_io/splent_feature_projects/routes.py:52
+#: src/splent_io/splent_feature_projects/routes.py:50
 msgid "This project is a draft and is not visible to the public."
 msgstr "Este proyecto es un borrador y no es visible para el público."
 
-#: src/splent_io/splent_feature_projects/routes.py:144
+#: src/splent_io/splent_feature_projects/routes.py:134
 msgid "The link must start with http:// or https://."
 msgstr "El enlace tiene que empezar por http:// o https://."
 
-#: src/splent_io/splent_feature_projects/routes.py:148
-msgid "The image URL must start with http:// or https://, or be a path on this site."
-msgstr "La URL de la imagen tiene que empezar por http:// o https://, o ser una ruta de este sitio."
+#: src/splent_io/splent_feature_projects/routes.py:138
+msgid ""
+"The image URL must start with http:// or https://, or be a path on this "
+"site."
+msgstr ""
+"La URL de la imagen tiene que empezar por http:// o https://, o ser una "
+"ruta de este sitio."
+
+#: src/splent_io/splent_feature_projects/routes.py:183
+#: src/splent_io/splent_feature_projects/routes.py:205
+msgid "Title is required."
+msgstr "El título es obligatorio."
+
+#: src/splent_io/splent_feature_projects/templates/projects/detail.html:7
+msgid "Project"
+msgstr "Proyecto"
+
+#: src/splent_io/splent_feature_projects/templates/projects/detail.html:28
+msgid "More info"
+msgstr "Más información"
+
+#: src/splent_io/splent_feature_projects/templates/projects/detail.html:31
+msgid "Back to projects"
+msgstr "Volver a proyectos"
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:28
+msgid "Research"
+msgstr "Investigación"
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:28
+msgid "Projects"
+msgstr "Proyectos"
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:29
+msgid "Funded research projects, active and past."
+msgstr "Proyectos de investigación financiados, activos y pasados."
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:32
+msgid "Active"
+msgstr "Activos"
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:32
+msgid "Past"
+msgstr "Pasados"
+
+#: src/splent_io/splent_feature_projects/templates/projects/list.html:54
+msgid "No projects yet."
+msgstr "Todavía no hay proyectos."
+

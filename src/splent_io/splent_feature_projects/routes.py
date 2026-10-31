@@ -2,7 +2,6 @@ import re
 from types import SimpleNamespace
 
 from flask import (
-    abort,
     flash,
     redirect,
     render_template,
@@ -13,13 +12,13 @@ from flask_babel import gettext as _
 
 from splent_io.splent_feature_projects import projects_bp
 from splent_io.splent_feature_projects.models import Project
-from splent_framework.decorators.decorators import has_role, role_required
+from splent_framework.content import public_or_preview, unique_slug
+from splent_framework.decorators.decorators import role_required
 from splent_framework.db import db
 from splent_framework.rich_text import is_safe_url
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 
-# Only the panel's accounts manage this content, staff included (as in media).
-PANEL_ROLES = ("admin", "staff")
 
 projects_service = service_proxy("ProjectsService")
 
@@ -43,15 +42,14 @@ def detail(slug):
     # those screens, and the slug in view_args lets that policy decide for
     # each project. The notice is flashed for the shell to show, so it stays
     # when a refinement overrides the detail template.
-    if project is None or not (
-        project.published
-        or has_role(
-            *PANEL_ROLES, endpoint="projects.admin_index", view_args={"slug": slug}
-        )
-    ):
-        abort(404)
-    if not project.published:
-        flash(_("This project is a draft and is not visible to the public."), "warning")
+    public_or_preview(
+        project,
+        project is not None and project.published,
+        endpoint="projects.admin_index",
+        view_args={"slug": slug},
+        notice=_("This project is a draft and is not visible to the public."),
+        roles=PANEL_ROLES,
+    )
     return render_template("projects/detail.html", project=project)
 
 
@@ -69,15 +67,7 @@ def _slugify(value):
 
 
 def _unique_slug(title, exclude_id=None):
-    base = _slugify(title)
-    slug, i = base, 2
-    while True:
-        q = Project.query.filter_by(slug=slug)
-        if exclude_id:
-            q = q.filter(Project.id != exclude_id)
-        if not q.first():
-            return slug
-        slug, i = f"{base}-{i}", i + 1
+    return unique_slug(Project, title, exclude_id, fallback="project")
 
 
 def _ordered_groups():
@@ -190,7 +180,7 @@ def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["title"]:
-            flash("Title is required.", "danger")
+            flash(_("Title is required."), "danger")
             return redirect(url_for("projects.admin_new"))
         errors = _address_errors(data)
         if errors:
@@ -212,7 +202,7 @@ def admin_edit(project_id):
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["title"]:
-            flash("Title is required.", "danger")
+            flash(_("Title is required."), "danger")
             return redirect(url_for("projects.admin_edit", project_id=project_id))
         errors = _address_errors(data)
         if errors:

@@ -149,5 +149,5 @@ def test_the_delete_confirm_reads_a_quoted_title_as_data(test_client):
     html = response.get_data(as_text=True)
     form = _form(html, f"/admin/projects/{project_id}/delete")
     # The script is the same whatever the title, and the title is its text.
-    assert form["onsubmit"] == "return confirm(this.dataset.confirm)"
+    assert "onsubmit" not in form  # the framework's data-confirm asks
     assert form["data-confirm"] == f"Remove {TITLE}?"

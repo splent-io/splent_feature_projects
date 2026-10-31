@@ -1,4 +1,5 @@
 {% extends "public_base.html" %}
+{% set meta_description = (project.summary or project.description) | summary %}
 
 {% block title %}{{ project.title }} — {{ SPLENT_APP }}{% endblock %}
 
