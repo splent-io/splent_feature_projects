@@ -84,8 +84,8 @@ def _own_gate(no_access_policies):
 def _own_templates(test_client, monkeypatch):
     """The routes draw this feature's own template files.
 
-    A refinement may override them (research_projects overrides every one in
-    diversolab_app), and its own suite checks the files it ships. The routes
+    A refinement may override them (one in a product overrides every one),
+    and its own suite checks the files it ships. The routes
     still run as they do and hand the template what they always hand it, but
     the file drawn is the one this feature ships.
     """
