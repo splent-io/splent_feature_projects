@@ -61,11 +61,11 @@ msgid "Funded research projects, active and past."
 msgstr ""
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:32
-msgid "Active"
+msgid "Active projects"
 msgstr ""
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:32
-msgid "Past"
+msgid "Past projects"
 msgstr ""
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:54

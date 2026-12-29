@@ -64,12 +64,12 @@ msgid "Funded research projects, active and past."
 msgstr "Proyectos de investigación financiados, activos y pasados."
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:32
-msgid "Active"
-msgstr "Activos"
+msgid "Active projects"
+msgstr "Proyectos activos"
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:32
-msgid "Past"
-msgstr "Pasados"
+msgid "Past projects"
+msgstr "Proyectos pasados"
 
 #: src/splent_io/splent_feature_projects/templates/projects/list.html:54
 msgid "No projects yet."
