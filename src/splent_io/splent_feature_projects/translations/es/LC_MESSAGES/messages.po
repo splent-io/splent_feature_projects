@@ -70,3 +70,62 @@ msgstr "Proyectos pasados"
 msgid "No projects yet."
 msgstr "Todavía no hay proyectos."
 
+msgid "(rich text / HTML)"
+msgstr "(texto con formato o HTML)"
+
+msgid "Add project"
+msgstr "Añadir proyecto"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit project"
+msgstr "Editar proyecto"
+
+msgid "Image URL"
+msgstr "Dirección de la imagen"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Manage projects and their status."
+msgstr "Los proyectos y su estado."
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move to status"
+msgstr "Cambiar de estado"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Pick an existing status or type a new one"
+msgstr "Elige un estado o escribe uno nuevo"
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Type a new name to create a new status group."
+msgstr "Escribe un nombre nuevo para crear un estado."
+
+msgid "draft"
+msgstr "borrador"
