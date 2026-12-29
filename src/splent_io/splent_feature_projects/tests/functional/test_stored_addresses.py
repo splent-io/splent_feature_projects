@@ -66,7 +66,7 @@ def _own_templates(test_client, monkeypatch):
     still run as they do and hand the template what they always hand it, but
     the file drawn is the one this feature ships.
     """
-    from splent_io.splent_feature_projects import routes
+    from splent_framework.admin import panel
 
     env = test_client.application.jinja_env
 
@@ -74,7 +74,7 @@ def _own_templates(test_client, monkeypatch):
         source, _filename, _uptodate = projects_bp.jinja_loader.get_source(env, name)
         return render_template_string(source, **context)
 
-    monkeypatch.setattr(routes, "render_template", render)
+    monkeypatch.setattr(panel, "render_template", render)
 
 
 def _translated(test_client, message):
@@ -129,7 +129,7 @@ def test_a_new_project_with_a_javascript_address_is_not_created(test_client, fie
         },
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 400
     html = response.get_data(as_text=True)
     assert _translated(test_client, REFUSED[field]) in html
     # The form comes back with what was typed.
@@ -152,7 +152,7 @@ def test_editing_a_project_with_a_javascript_address_changes_nothing(
         data={"title": "Renamed", field: BAD, "published": "on"},
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 400
     html = response.get_data(as_text=True)
     assert _translated(test_client, REFUSED[field]) in html
     assert 'value="Renamed"' in html
@@ -179,6 +179,22 @@ def test_an_https_link_and_a_site_path_image_are_stored(test_client):
     project = _get(test_client, project_id)
     assert project.link == "https://open-science.example"
     assert project.image == "/static/uploads/open.png"
+
+
+@pytest.mark.parametrize("screen", ["new", "{id}/edit"])
+def test_a_project_without_a_title_keeps_what_was_typed(test_client, screen):
+    project_id = _project(test_client)
+    _sign_in_as_admin(test_client)
+
+    response = test_client.post(
+        "/admin/projects/" + screen.format(id=project_id),
+        data={"title": " ", "summary": "Typed at length"},
+    )
+
+    assert response.status_code == 400
+    assert "Typed at length" in response.get_data(as_text=True)
+    with test_client.application.app_context():
+        assert Project.query.one().summary == ""
 
 
 # =====================================================================

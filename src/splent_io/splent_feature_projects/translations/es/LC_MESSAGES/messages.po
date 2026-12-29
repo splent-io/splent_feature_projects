@@ -34,11 +34,6 @@ msgstr ""
 "La URL de la imagen tiene que empezar por http:// o https://, o ser una "
 "ruta de este sitio."
 
-#: src/splent_io/splent_feature_projects/routes.py:183
-#: src/splent_io/splent_feature_projects/routes.py:205
-msgid "Title is required."
-msgstr "El título es obligatorio."
-
 #: src/splent_io/splent_feature_projects/templates/projects/detail.html:7
 msgid "Project"
 msgstr "Proyecto"
